@@ -125,3 +125,58 @@ button:disabled{opacity:.65;cursor:wait;transform:none}
 .privacy-note,form>small{font-size:.875rem}
 .cep-section{scroll-margin-top:20px}
 .result:focus{outline:3px solid var(--yellow);outline-offset:8px}
+
+
+/* Acesso ao orçamento e à cobertura nas três páginas. */
+.hero-copy,.route-hero>div,.route-card{min-width:0}
+.hero-copy{padding-top:clamp(38px,4vw,70px)}
+.hero h1{font-size:clamp(44px,4.45vw,72px)}
+.hero h1 em,.route-hero h1 em{display:inline;color:#b04427}
+.route-hero{padding-block:54px}
+.enrollment-link,.campaign-label{display:flex;align-items:center;width:fit-content;gap:10px;margin:0 0 20px;font-size:14px;font-weight:700}
+.enrollment-link{padding:9px 16px;min-height:44px;background:var(--yellow);color:var(--green);border-radius:12px}
+.enrollment-link span{font-size:20px;line-height:1}
+.enrollment-link:hover,.region-link{text-decoration:underline;text-underline-offset:4px}
+.region-link{display:inline-block;color:var(--green);font-weight:700;padding-block:10px}
+.route-hero .back-link{display:block;width:fit-content;margin-bottom:20px}
+.actions,.route-hero .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.button{min-height:44px;text-align:center;line-height:1.3;background:#b04427}
+.button:hover{background:#96391f}
+.actions .button{padding:14px 18px;gap:8px;min-height:52px}
+.actions .quote,.button.whatsapp,.floating{background:#176346;color:#fff}
+.actions .quote:hover,.button.whatsapp:hover,.floating:hover{background:#104731}
+.actions .check-cep{background:transparent;border:1.5px solid var(--green);color:var(--green)}
+.actions .check-cep:hover{background:var(--green);color:white}
+.lead{margin:20px 0}
+.independence-note{margin:20px 0 0}
+.trust{margin-top:32px;flex-wrap:wrap;row-gap:18px}
+.trust li{padding-right:14px}
+.trust li+li{padding-left:14px}
+.enrollment-banner{background:#ae4125}
+.cep-intro h2 em{color:var(--yellow)}
+a:focus-visible,button:focus-visible{outline:3px solid #1569b1;outline-offset:4px;box-shadow:0 0 0 4px white}
+@media(max-width:620px){
+  html{scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+  .hero-copy,.route-hero{padding:28px 20px 36px}
+  .route-hero .back-link{margin-bottom:12px}
+  .hero h1,.route-hero h1{font-size:clamp(32px,9.6vw,44px);line-height:1.06}
+  .enrollment-link,.campaign-label{margin-bottom:17px;font-size:13px}
+  .lead{margin:16px 0 20px}
+  .actions .button{width:100%;padding-inline:10px}
+  .actions{gap:10px}
+  .trust{grid-template-columns:1fr;gap:12px;margin-top:24px}
+  .trust li,.trust li+li{padding:0}
+  .trust strong{font-size:22px;min-width:145px}
+  .trust span{line-height:1.5}
+  .independence-note{padding:8px 12px;margin-top:16px}
+  .cep-section{padding:40px 18px;gap:20px}
+  .cep-intro h2{font-size:36px}
+  .cep-intro p:last-child{margin-bottom:0}
+  .input-row input{flex:auto;width:100%}
+  .result .button{width:100%;padding-inline:12px}
+  .result-icon{flex-shrink:0}
+  .floating{bottom:calc(12px + env(safe-area-inset-bottom));right:12px;padding:12px 17px;font-size:14px}
+  footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .route-card{padding:24px}
+  .route-card strong,.contact-box strong,.section-heading h2,.faq h2,.contact-cta h2{overflow-wrap:anywhere}
+}

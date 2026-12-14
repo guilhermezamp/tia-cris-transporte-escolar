@@ -68,7 +68,7 @@ form.addEventListener("submit", async event => {
 
   if (cep.length !== 8) {
     input.setAttribute("aria-invalid", "true");
-    window.trackSiteEvent?.("cep_invalid");
+    window.trackSiteEvent?.("cep_invalid", { error_type: "invalid_format" });
     statusBox.textContent = "Digite um CEP válido com 8 números.";
     input.focus();
     return;
@@ -131,7 +131,7 @@ form.addEventListener("submit", async event => {
     statusBox.textContent = "";
     result.hidden = false;
     result.focus({ preventScroll: true });
-    result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    result.scrollIntoView({ block: "nearest" });
   } catch (error) {
     window.trackSiteEvent?.("cep_error", {
       error_type: error.message === "CEP não encontrado" ? "not_found" : "service_unavailable"

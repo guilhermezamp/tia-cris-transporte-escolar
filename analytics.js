@@ -1,6 +1,8 @@
 (() => {
   if (window.trackSiteEvent) return;
   const pageType = document.body?.dataset.pageType || "other";
+  // Relaciona o clique ao resultado visível nesta página, sem guardar dados do endereço.
+  let currentCoverage = "not_consulted";
   const sendEvent = (name, params = {}) => {
     if (typeof window.gtag !== "function") return;
     // Only categorical metadata: never forward a CEP, address or WhatsApp URL.
@@ -8,6 +10,7 @@
     for (const key of ["coverage_status", "click_source", "error_type"]) {
       if (typeof params[key] === "string") safe[key] = params[key];
     }
+    if (name === "cep_result") currentCoverage = safe.coverage_status;
     window.gtag("event", name, safe);
   };
 
@@ -24,13 +27,28 @@
     return "other";
   };
 
+  document.addEventListener("input", event => {
+    if (event.target.id === "cep-input") currentCoverage = "not_consulted";
+  });
+  document.addEventListener("submit", event => {
+    if (event.target.id === "cep-form") currentCoverage = "not_consulted";
+  });
+
   document.addEventListener("click", event => {
     const link = event.target.closest?.('a[href*="wa.me/"]');
-    if (!link) return;
+    if (!link) {
+      const campaign = event.target.closest('a[href="/matriculas-2027-transporte-escolar-unidade-penha/"]');
+      if (campaign) {
+        const source = campaign.classList.contains("enrollment-link") ? "hero" :
+          campaign.closest(".route-card") ? "route_card" : "banner";
+        sendEvent("enrollment_click", { click_source: source });
+      }
+      return;
+    }
 
     sendEvent("whatsapp_click", {
       click_source: whatsappSource(link),
-      coverage_status: link.dataset.coverageStatus || "not_consulted"
+      coverage_status: link.dataset.coverageStatus || currentCoverage
     });
   });
 })();

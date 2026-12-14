@@ -28,5 +28,17 @@ function setup({cep='03514001',page='transport_2027',failCoverage=false,notFound
  const home=setup({page:'home'});await home.submit();assert(!decodeURIComponent(home.nodes['result-whatsapp'].href).includes('2027'));
  const click=setup();const link={id:'result-whatsapp',dataset:{coverageStatus:'confirmed'}};click.docHandlers.click({target:{closest:()=>link}});assert.equal(click.events.length,1);assert.equal(click.events[0][2].click_source,'cep_result');
  click.window.trackSiteEvent('cep_result',{coverage_status:'confirmed',cep:'03514001',address:'secret',link_url:'https://wa.me/private'});assert(!JSON.stringify(click.events).includes('secret'));assert(!JSON.stringify(click.events).includes('03514001'));
+ assert.equal(invalid.events[0][2].error_type,'invalid_format');
+ assert.equal(retry.events[0][2].error_type,'service_unavailable');
+ const missing=setup({notFound:true});await missing.submit();assert.equal(missing.events[0][2].error_type,'not_found');
+ const mobile=setup({cep:'03557000'});await mobile.submit();
+ const floating={dataset:{},classList:{contains:key=>key==='floating'}};
+ const tap=()=>mobile.docHandlers.click({target:{closest:()=>floating}});
+ tap();assert.equal(mobile.events[1][2].coverage_status,'possible');assert.equal(mobile.events[1][2].click_source,'floating_button');
+ mobile.docHandlers.input({target:{id:'cep-input'}});tap();assert.equal(mobile.events[2][2].coverage_status,'not_consulted');
+ const campaign=setup({page:'home'});
+ campaign.docHandlers.click({target:{closest:s=>s.includes('matriculas-2027')?{classList:{contains:key=>key==='enrollment-link'}}:null}});
+ assert.equal(campaign.events.length,1);assert.equal(campaign.events[0][1],'enrollment_click');assert.equal(campaign.events[0][2].click_source,'hero');
+ console.log('PASS: error types, floating button, reset on edit, enrollment link');
  console.log('PASS: 3 coverage outcomes; invalid CEP; missing CEP; network failure; retry; home/2027 context; one click event; no address/CEP in custom events.');
 })().catch(e=>{console.error(e);process.exit(1)});
