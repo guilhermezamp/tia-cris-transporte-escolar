@@ -16,6 +16,21 @@
 
   window.trackSiteEvent = sendEvent;
 
+  // Evita sobrepor o formulário ou duplicar o atalho enquanto há contato visível.
+  const floating = document.querySelector("a.floating");
+  if (floating && "IntersectionObserver" in window) {
+    const visible = new Set();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      floating.style.display = visible.size ? "none" : "";
+    });
+    document.querySelectorAll(".actions, .cep-card, .contact-box, footer")
+      .forEach(section => observer.observe(section));
+  }
+
   const whatsappSource = link => {
     if (link.id === "result-whatsapp") return "cep_result";
     if (link.id === "cep-fallback-whatsapp") return "cep_fallback";
