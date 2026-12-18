@@ -180,3 +180,61 @@ a:focus-visible,button:focus-visible{outline:3px solid #1569b1;outline-offset:4p
   .route-card{padding:24px}
   .route-card strong,.contact-box strong,.section-heading h2,.faq h2,.contact-cta h2{overflow-wrap:anywhere}
 }
+
+/* Destino e consulta de embarque */
+.route-only {
+  display: inline-block;
+  margin: 18px 0 0;
+  padding: 8px 14px;
+  background: #ffe19a;
+  color: var(--green);
+  font-size: .94rem;
+  line-height: 1.4;
+  font-weight: 700;
+  border-radius: 12px;
+}
+.cep-card [hidden] { display:none!important }
+#school-choice h3 {
+  margin: 0 0 20px;
+  font: 600 clamp(23px,2.1vw,32px)/1.15 "Fraunces",serif;
+  letter-spacing: -.025em;
+}
+#school-choice button {
+  width: 100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  text-align:left;
+  gap:12px;
+  margin-top:10px;
+  border:1px solid #aec5b9;
+  border-radius:14px;
+  padding:15px 16px;
+  font:700 1rem/1.35 "DM Sans",sans-serif;
+  color:var(--green);
+  background:#f1f7f2;
+  cursor:pointer;
+}
+#school-choice button::after { content:"→"; font-size:1.25rem }
+#school-choice [data-school=outside] { background:var(--paper); font-weight:500 }
+#school-choice button:hover { border-color:var(--green); background:#e0efe4 }
+.cep-card :focus-visible { outline:3px solid #a64b22; outline-offset:3px }
+#school-summary { margin:0; line-height:1.5; font-weight:700 }
+#change-school {
+  color:#17573e; text-decoration:underline; text-underline-offset:4px;
+  background:none; font:600 15px "DM Sans",sans-serif;
+  border:0; padding:0; min-height:44px; cursor:pointer;
+}
+#school-route { border-top:1px solid var(--line); margin-top:8px; padding-top:20px }
+#without-cep { line-height:1.5; padding-block:10px; text-underline-offset:3px }
+.cep-card { align-self:start }
+.cep-intro h2 { overflow-wrap:anywhere }
+.cep-section { scroll-margin-top:0 }
+.actions { flex-wrap:wrap }
+@media(max-width:640px){
+  .cep-intro h2 { font-size:clamp(30px,8.4vw,40px) }
+  .cep-intro p:not(.eyebrow) { margin:12px 0 0; font-size:15px; line-height:1.45 }
+  #school-choice button { padding:12px }
+  .route-only { margin-top:14px; font-size:14px }
+}
+@media(prefers-reduced-motion:reduce){ html { scroll-behavior:auto } }

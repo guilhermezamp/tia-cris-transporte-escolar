@@ -23,7 +23,13 @@ const loadCoverage = () => {
   return coveragePromise;
 };
 const isCampaign = document.body.dataset.pageType === "transport_2027";
-const requestText = (intro) => `${intro}${isCampaign ? " para o ano letivo de 2027, com destino ao Colégio da Polícia Militar — Unidade Penha" : ""}.\n\nBairro ou CEP:\n${isCampaign ? "" : "Instituição de ensino:\n"}Turno (se já definido):\nSérie ou etapa escolar:\nPrevisão de início:`;
+let school = "";
+const requestText = intro => {
+  const year = isCampaign || school === "future" ? " para o ano letivo de 2027" : "";
+  const stage = school === "future" ? "O estudante vai ingressar em 2027." : "O estudante já estuda nessa unidade.";
+  return intro + year + " para o Colégio da Polícia Militar — Unidade Penha. " + stage +
+    "\n\nBairro ou CEP de embarque:\nTurno (se já definido):\nSérie ou etapa escolar:\nPrevisão de início:";
+};
 
 const classifyCep = (cep, coverage) => {
   const code = coverage.ceps[cep];
@@ -46,25 +52,86 @@ const whatsapp = document.querySelector("#result-whatsapp");
 const resultIcon = document.querySelector("#result-icon");
 const fallbackWhatsapp = document.querySelector("#cep-fallback-whatsapp");
 
-input.addEventListener("input", event => {
+const choice = document.querySelector("#school-choice");
+const answer = document.querySelector("#school-answer");
+const summary = document.querySelector("#school-summary");
+const change = document.querySelector("#change-school");
+const route = document.querySelector("#school-route");
+const noCep = document.querySelector("#without-cep");
+const allowed = () => school === "confirmed" || school === "future";
+let revision = 0;
+
+function resetResult() {
+  for (const link of [whatsapp, fallbackWhatsapp, noCep]) {
+    link.hidden = true;
+    link.removeAttribute("href");
+  }
   result.hidden = true;
-  fallbackWhatsapp.hidden = true;
+  address.textContent = "";
+  neighborhood.textContent = "";
   statusBox.textContent = "";
-  input.removeAttribute("aria-invalid");
   delete whatsapp.dataset.coverageStatus;
+  input.removeAttribute("aria-invalid");
+  if (allowed() && !input.value) {
+    noCep.href = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(
+      requestText("Olá, Tia Cris! Estou sem o CEP e gostaria de consultar o embarque pelo bairro")
+    );
+    noCep.hidden = false;
+  }
+}
+
+choice.hidden = false;
+choice.addEventListener("click", event => {
+  const selected = event.target.closest("button[data-school]")?.dataset.school;
+  if (school || !["confirmed", "future", "outside"].includes(selected)) return;
+  school = selected;
+  choice.hidden = true;
+  answer.hidden = false;
+  summary.textContent = !allowed()
+    ? "Agradecemos seu interesse! A Tia Cris atende somente alunos do Colégio da Polícia Militar — Unidade Penha. No momento, não atende outras escolas ou unidades."
+    : school === "future" ? "Unidade Penha · Ingresso em 2027" : "Unidade Penha · Já estuda aqui";
+  route.hidden = !allowed();
+  input.value = "";
+  resetResult();
+  summary.focus();
+  window.trackSiteEvent?.("school_" + school);
+});
+
+change.addEventListener("click", () => {
+  ++revision;
+  school = "";
+  input.value = "";
+  route.hidden = true;
+  answer.hidden = true;
+  choice.hidden = false;
+  resetResult();
+  setBusy(false);
+  document.querySelector("#school-question").focus();
+  window.trackSiteEvent?.("school_reset");
+});
+
+function setBusy(busy) {
+  const submit = form.querySelector("button");
+  input.disabled = submit.disabled = busy;
+  if (busy) submit.setAttribute("aria-busy", "true");
+  else submit.removeAttribute("aria-busy");
+  submit.querySelector("span").textContent = busy ? "Consultando…" : "Consultar";
+}
+
+input.addEventListener("input", event => {
   const digits = event.target.value.replace(/\D/g, "").slice(0, 8);
   event.target.value = digits.length > 5
     ? digits.slice(0, 5) + "-" + digits.slice(5)
     : digits;
+  resetResult();
 });
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
-  if (form.querySelector("button").disabled) return;
+  if (!allowed() || form.querySelector("button").disabled) return;
+  const active = ++revision;
   const cep = input.value.replace(/\D/g, "");
-  result.hidden = true;
-  fallbackWhatsapp.hidden = true;
-  statusBox.textContent = "";
+  resetResult();
 
   if (cep.length !== 8) {
     input.setAttribute("aria-invalid", "true");
@@ -74,12 +141,7 @@ form.addEventListener("submit", async event => {
     return;
   }
 
-  const button = form.querySelector("button");
-  input.removeAttribute("aria-invalid");
-  input.disabled = true;
-  button.disabled = true;
-  button.setAttribute("aria-busy", "true");
-  button.querySelector("span").textContent = "Consultando…";
+  setBusy(true);
   statusBox.textContent = "Consultando a região…";
 
   try {
@@ -87,6 +149,7 @@ form.addEventListener("submit", async event => {
       fetchJson(`https://viacep.com.br/ws/${cep}/json/`),
       loadCoverage()
     ]);
+    if (active !== revision) return;
     if (data.erro) throw new Error("CEP não encontrado");
 
     const { category, serviceRegion } = classifyCep(cep, coverage);
@@ -105,8 +168,8 @@ form.addEventListener("submit", async event => {
     if (category === "confirmed") {
       resultLabel.textContent = "Região atendida";
       resultIcon.textContent = "✓";
-      resultMessage.textContent = `Ótima notícia! Este CEP faz parte da região atendida pela Tia Cris${serviceRegion ? ` (${serviceRegion})` : ""}. Fale pelo WhatsApp, de segunda a sexta, das 9h às 19h, para confirmar os detalhes da rota.`;
-      whatsapp.textContent = isCampaign ? "Pedir orçamento para 2027" : "Pedir orçamento pelo WhatsApp";
+      resultMessage.textContent = `Este CEP está na área de embarque para o Colégio da Polícia Militar — Unidade Penha${serviceRegion ? ` (${serviceRegion})` : ""}. Fale pelo WhatsApp, de segunda a sexta, das 9h às 19h, para confirmar turno e vaga.`;
+      whatsapp.textContent = isCampaign || school === "future" ? "Pedir orçamento para 2027" : "Pedir orçamento pelo WhatsApp";
       whatsapp.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(
         requestText("Olá, Tia Cris! Consultei a cobertura no site e gostaria de pedir um orçamento")
       )}`;
@@ -114,7 +177,7 @@ form.addEventListener("submit", async event => {
     } else if (category === "possible") {
       resultLabel.textContent = "Atendimento sob consulta";
       resultIcon.textContent = "!";
-      resultMessage.textContent = `Este CEP está sob consulta${serviceRegion ? ` na região de ${serviceRegion}` : ""}. O atendimento depende do endereço, horário e disponibilidade da rota. Consulte a Tia Cris pelo WhatsApp.`;
+      resultMessage.textContent = `Este CEP está sob consulta${serviceRegion ? ` na região de ${serviceRegion}` : ""}. O embarque para a Unidade Penha depende do endereço, horário e disponibilidade da rota. Consulte a Tia Cris pelo WhatsApp.`;
       whatsapp.textContent = "Consultar disponibilidade no WhatsApp";
       whatsapp.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(
         requestText("Olá, Tia Cris! Minha região está sob consulta e gostaria de verificar a disponibilidade")
@@ -123,7 +186,7 @@ form.addEventListener("submit", async event => {
     } else {
       resultLabel.textContent = "Região não atendida";
       resultIcon.textContent = "×";
-      resultMessage.textContent = "Infelizmente, no momento a Tia Cris não realiza atendimento neste CEP. Agradecemos seu interesse e a consulta.";
+      resultMessage.textContent = "Este CEP fica fora da rota para a Unidade Penha. Se digitou o número errado, confira o CEP de embarque e consulte novamente.";
       whatsapp.hidden = true;
       whatsapp.removeAttribute("href");
     }
@@ -133,6 +196,7 @@ form.addEventListener("submit", async event => {
     result.focus({ preventScroll: true });
     result.scrollIntoView({ block: "nearest" });
   } catch (error) {
+    if (active !== revision) return;
     window.trackSiteEvent?.("cep_error", {
       error_type: error.message === "CEP não encontrado" ? "not_found" : "service_unavailable"
     });
@@ -142,10 +206,7 @@ form.addEventListener("submit", async event => {
     fallbackWhatsapp.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(requestText("Olá, Tia Cris! Não consegui consultar o CEP e gostaria de verificar uma rota"))}`;
     fallbackWhatsapp.hidden = false;
   } finally {
-    input.disabled = false;
-    button.disabled = false;
-    button.removeAttribute("aria-busy");
-    button.querySelector("span").textContent = "Consultar";
+    if (active === revision) setBusy(false);
   }
 });
 

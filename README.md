@@ -1,13 +1,13 @@
 # Tia Cris Transporte Escolar
 
-Site institucional responsivo da **Tia Cris Transporte Escolar**, com rotas na Penha para estudantes e famílias de toda a comunidade.
+Site institucional responsivo da **Tia Cris Transporte Escolar**, com embarques na Zona Leste de São Paulo somente para alunos do Colégio da Polícia Militar — Unidade Penha.
 
 ## Recursos
 
 - Identidade visual própria com Ducato e iniciais TC
 - Informações de experiência, documentação e regiões atendidas
 - Consulta automática de CEP pela API pública do ViaCEP
-- Comparação do bairro consultado com a área de atendimento
+- Comparação do CEP de embarque com a base de cobertura
 - Encaminhamento personalizado para o WhatsApp
 - Layout responsivo e acessível
 - SEO técnico com título e descrição local, canonical, dados estruturados, robots.txt e sitemap.xml
@@ -38,7 +38,7 @@ O workflow `.github/workflows/pages.yml` publica o conteúdo da branch `main` no
 
 ### Validação
 
-Execute `node tests/site.test.cjs`. No navegador, confira a inicial e a página 2027 com:
+Execute `node tests/site.test.cjs`. No navegador, selecione a Unidade Penha e confira as três páginas com os exemplos abaixo.
 
 | Entrada | Resultado esperado |
 | --- | --- |
@@ -80,3 +80,24 @@ As campanhas não foram enviadas automaticamente. Para medir contratos, registra
 - `enrollment_click` identifica acessos internos à página de matrículas por `page_type` e `click_source` (hero, banner ou route_card). Não utilizar UTMs internas.
 - `error_type` distingue invalid_format em `cep_invalid`, not_found e service_unavailable em `cep_error`. Valores ausentes devem permanecer separados, inclusive antes do cadastro de cada dimensão.
 - Título e descrição da página inicial, acesso a Matrículas 2027 e botões de orçamento e CEP revisados. Comparar 15/12/2026 a 11/01/2027 com 16/11 a 13/12/2026 após consolidação. Separar celular, página de entrada, cliques e consultas. Considerar os testes de 03/12 no período de referência.
+
+## Atualização de 18/12/2026
+
+O destino escolar é único. A Tia Cris atua de forma particular e independente, sem vínculo institucional com o colégio. As regiões indicam onde há embarque. A disponibilidade de vaga depende da avaliação da rota.
+
+Na página inicial, na página da rota e na de 2027, os atalhos de orçamento e contato levam à pergunta sobre a unidade. A escolha vale para a página atual. A opção de outra escola exibe o aviso sem encaminhamento. Alterar a resposta limpa o CEP e os links e invalida consultas pendentes. Quem confirma a unidade pode consultar o embarque ou informar o bairro pelo WhatsApp se estiver sem o CEP. A mensagem menciona a unidade e a situação de ingresso. O site não inclui o CEP digitado nem o endereço no link.
+
+### Leitura dos eventos do GA4
+
+| Evento | Quando ocorre |
+| --- | --- |
+| school_confirmed | Seleção de estudante atual da Unidade Penha |
+| school_future | Seleção de ingresso em 2027 na Unidade Penha |
+| school_outside | Seleção de outra escola ou unidade |
+| cep_result | Classificação de um CEP válido, com coverage_status |
+| whatsapp_click | Clique em um link efetivo para o WhatsApp |
+| whatsapp_qualified | Mesmo clique após declaração de que a unidade é a atendida |
+
+Não somar os dois eventos de WhatsApp. A qualificação confirma o destino declarado. Para avaliar a cobertura, separar confirmed, possible e not_consulted. A origem click_source agora indica o ponto final de saída (cep_result, cep_fallback ou without_cep). Os atalhos internos deixaram de abrir diretamente o WhatsApp. A distribuição por botão anterior a esta versão não é diretamente comparável. O evento de seleção é contado novamente se o visitante mudar sua escolha. Conferir usuários por evento e acompanhar à parte as conversas, os pedidos de orçamento e as contratações.
+
+Validar com node tests/site.test.cjs. A simulação não envia dados ao Google nem mensagens ao WhatsApp.

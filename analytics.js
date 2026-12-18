@@ -3,8 +3,13 @@
   const pageType = document.body?.dataset.pageType || "other";
   // Relaciona o clique ao resultado visível nesta página, sem guardar dados do endereço.
   let currentCoverage = "not_consulted";
+  let school = "";
   const sendEvent = (name, params = {}) => {
-    if (typeof window.gtag !== "function") return;
+    if (name === "school_confirmed" || name === "school_future" || name === "school_outside" || name === "school_reset") {
+      school = name;
+      currentCoverage = "not_consulted";
+    }
+    if (name === "school_reset" || typeof window.gtag !== "function") return;
     // Only categorical metadata: never forward a CEP, address or WhatsApp URL.
     const safe = { page_path: window.location.pathname, page_type: pageType };
     for (const key of ["coverage_status", "click_source", "error_type"]) {
@@ -32,6 +37,7 @@
   }
 
   const whatsappSource = link => {
+    if (link.id === "without-cep") return "without_cep";
     if (link.id === "result-whatsapp") return "cep_result";
     if (link.id === "cep-fallback-whatsapp") return "cep_fallback";
     if (link.classList.contains("floating")) return "floating_button";
@@ -61,10 +67,13 @@
       return;
     }
 
-    sendEvent("whatsapp_click", {
+    const details = {
       click_source: whatsappSource(link),
       coverage_status: link.dataset.coverageStatus || currentCoverage
-    });
+    };
+    sendEvent("whatsapp_click", details);
+    if (school === "school_confirmed" || school === "school_future") {
+      sendEvent("whatsapp_qualified", details);
+    }
   });
 })();
-
